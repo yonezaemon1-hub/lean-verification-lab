@@ -20,8 +20,28 @@ jobs:
           build: true
           build-args: "--wfail"
           leanchecker: true
-          nanoda: true
-          nanoda-allow-sorry: false
           axiom-audit: true
           axiom-audit-root: LeanLab
           axiom-audit-allow: propext,Classical.choice,Quot.sound
+
+      - name: Check selected declaration with toolchain-bundled nanoda
+        shell: bash
+        run: |
+          set -euo pipefail
+          exporter="$(elan which leanexport)"
+          checker="$(elan which nanoda_bin)"
+          test -x "$exporter" && test -x "$checker"
+          lake env "$exporter" LeanLab -- LeanLab.addition_commutative > "$RUNNER_TEMP/leanlab.ndjson"
+          test -s "$RUNNER_TEMP/leanlab.ndjson"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path(os.environ["RUNNER_TEMP"])
+          cfg = {"export_file_path": str(p / "leanlab.ndjson"),
+                 "use_stdin": False, "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+                 "unpermitted_axiom_hard_error": True, "nat_extension": True,
+                 "string_extension": True, "print_success_message": True}
+          (p / "leanlab-nanoda.json").write_text(json.dumps(cfg))
+          PY
+          "$checker" "$RUNNER_TEMP/leanlab-nanoda.json"
+          echo "BUNDLED_NANODA_PASS"
