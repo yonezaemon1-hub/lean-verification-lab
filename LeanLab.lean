@@ -12,8 +12,7 @@ theorem no92_slot_bound_arithmetic (n M : Nat) (a b : Bool)
     max (2 - (if a = b then 0 else 1))
       (2 * M + (if a = b then 0 else 1) +
         (if a = false ∧ b = false then 2 else 0)) ≤ 2 * n - 2 := by
-  -- Deliberately insufficient tactic for the repair-loop negative control.
-  rfl
+  cases a <;> cases b <;> simp <;> omega
 
 #print axioms addition_commutative
 #print axioms no92_slot_bound_arithmetic
