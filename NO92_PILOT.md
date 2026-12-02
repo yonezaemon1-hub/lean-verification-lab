@@ -16,3 +16,6 @@ No original research repository is modified.
 
 ## Extension 2
 Theorem 4 local slot bound: for a nonsingleton child assume its inductive demand bound e <= 2*nv-2; then (e-x-y)/2 <= nv-1. The slot expression uses truncated Nat subtraction, agreeing with the paper on the domain e >= x+y. The group bound uses a nonempty list of positive subtree sizes whose sum plus the root is <= n. This formalizes the size arithmetic only, not the graph-derived premises, singleton case, or group maximum. The first pilot's statement remains unchanged.
+
+## Extension 3
+Added four declarations composing the numeric bounds for Theorem 4. Each child is represented by a pair (subtree size, slot demand). The local slot and subtree disjointness/size hypotheses are assumed, and maximum is folded from zero. The composed result bounds the recurrence expression, not the independently defined graph distance. This does not prove the full paper theorem or its sharpness.
