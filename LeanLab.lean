@@ -5,4 +5,8 @@ theorem addition_commutative (a b : Nat) : a + b = b + a := by
 
 #print axioms addition_commutative
 
+
+theorem deliberatelyInvalid : (0 : Nat) = 1 := by
+  rfl
+
 end LeanLab
