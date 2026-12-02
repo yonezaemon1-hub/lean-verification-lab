@@ -11,7 +11,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
@@ -19,6 +19,29 @@ jobs:
           auto-config: false
           build: true
           build-args: "--wfail"
+          leanchecker: true
           axiom-audit: true
           axiom-audit-root: LeanLab
           axiom-audit-allow: propext,Classical.choice,Quot.sound
+
+      - name: Check selected declaration with toolchain-bundled nanoda
+        shell: bash
+        run: |
+          set -euo pipefail
+          exporter="$(elan which leanexport)"
+          checker="$(elan which nanoda_bin)"
+          test -x "$exporter" && test -x "$checker"
+          lake env "$exporter" LeanLab -- LeanLab.no92_slot_bound_arithmetic LeanLab.no92_child_slot_bound LeanLab.no92_group_sum_identity LeanLab.no92_group_size_bound > "$RUNNER_TEMP/leanlab.ndjson"
+          test -s "$RUNNER_TEMP/leanlab.ndjson"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path(os.environ["RUNNER_TEMP"])
+          cfg = {"export_file_path": str(p / "leanlab.ndjson"),
+                 "use_stdin": False, "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+                 "unpermitted_axiom_hard_error": True, "nat_extension": True,
+                 "string_extension": True, "print_success_message": True}
+          (p / "leanlab-nanoda.json").write_text(json.dumps(cfg))
+          PY
+          "$checker" "$RUNNER_TEMP/leanlab-nanoda.json"
+          echo "NO92_BUNDLED_NANODA_PASS"
