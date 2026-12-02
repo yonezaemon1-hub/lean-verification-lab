@@ -11,7 +11,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
@@ -19,6 +19,9 @@ jobs:
           auto-config: false
           build: true
           build-args: "--wfail"
+          leanchecker: true
+          nanoda: true
+          nanoda-allow-sorry: false
           axiom-audit: true
           axiom-audit-root: LeanLab
           axiom-audit-allow: propext,Classical.choice,Quot.sound
