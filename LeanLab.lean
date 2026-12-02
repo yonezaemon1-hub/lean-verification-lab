@@ -95,7 +95,7 @@ theorem no92_max_slot_bound (B : Nat) (ms : List Nat)
       exact h k (by simp [hk])
     have hi := ih ht
     simp only [List.foldr_cons]
-    exact max_le hm hi
+    omega
 
 /-- Composition of the arithmetic bounds for the paper's recurrence.
     The graph-derived size and local demand conditions remain assumptions. -/
